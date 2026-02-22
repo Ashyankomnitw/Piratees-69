@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Trust Game – An immersive neon decision-making game. Choose wisely." />
+    <title>TRUST.exe — The Neon Decision Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════
+         START OVERLAY
+    ══════════════════════════════════════ -->
+    <div id="start-overlay" class="start-overlay" role="dialog" aria-modal="true" aria-label="Game intro screen">
+
+        <div class="overlay-center">
+
+            <h1 class="game-title">TRUST PROTOCOL</h1>
+
+            <p class="subtitle">An interactive perception experiment</p>
+
+            <!-- Rotating psychological insight line (populated by JS) -->
+            <div class="dynamic-line" id="overlay-dynamic-line"></div>
+
+            <button id="btn-enter" class="enter-btn" aria-label="Begin cognitive test">
+                BEGIN TEST
+            </button>
+
+            <div class="disclaimer">
+                Your decisions will be observed.
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Fullscreen Button -->
+    <button id="btn-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+        <svg id="icon-expand" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <svg id="icon-compress" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="10" y1="14" x2="3" y2="21"></line>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+        </svg>
+    </button>
+
+    <!-- Score Display -->
+    <div id="score-panel" aria-live="polite">
+        <div class="score-label">SCORE</div>
+        <div id="score-value">0</div>
+    </div>
+
+    <!-- Ambient particle canvas -->
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- Main Game Area -->
+    <main id="game-arena">
+
+        <!-- Countdown Timer Ring -->
+        <div id="timer-wrapper" aria-label="Countdown timer">
+            <svg id="timer-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Glow filter -->
+                <defs>
+                    <filter id="glow-filter" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="4" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                    <linearGradient id="ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#00f5ff" />
+                        <stop offset="50%" stop-color="#bf00ff" />
+                        <stop offset="100%" stop-color="#00f5ff" />
+                    </linearGradient>
+                </defs>
+                <!-- Track ring -->
+                <circle id="timer-track" cx="110" cy="110" r="100" />
+                <!-- Animated progress ring -->
+                <circle id="timer-ring" cx="110" cy="110" r="100" filter="url(#glow-filter)" />
+                <!-- Tick marks -->
+                <g id="tick-marks"></g>
+            </svg>
+
+            <!-- Instruction text inside the ring -->
+            <div id="instruction-area">
+                <p id="instruction-text" aria-live="polite" aria-atomic="true">Get ready</p>
+                <div id="countdown-number" aria-live="polite">5</div>
+            </div>
+        </div>
+
+        <!-- Rule-switch announcement banner -->
+        <div id="rule-banner" aria-live="assertive" aria-atomic="true"></div>
+
+        <!-- Psychological feedback text -->
+        <p id="feedback-text" aria-live="polite" aria-atomic="true"></p>
+
+        <!-- Neon Action Buttons -->
+        <div id="button-row" role="group" aria-label="Action buttons">
+            <button id="btn-red" class="neon-btn btn-red" data-color="red" aria-label="Red choice">
+                <span class="btn-inner">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                            stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="btn-label">RED</span>
+                <div class="btn-ripple"></div>
+            </button>
+
+            <button id="btn-blue" class="neon-btn btn-blue" data-color="blue" aria-label="Blue choice">
+                <span class="btn-inner">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </span>
+                <span class="btn-label">BLUE</span>
+                <div class="btn-ripple"></div>
+            </button>
+
+            <button id="btn-green" class="neon-btn btn-green" data-color="green" aria-label="Green choice">
+                <span class="btn-inner">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 7L9 18L4 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="btn-label">GREEN</span>
+                <div class="btn-ripple"></div>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Flash Overlay for feedback -->
+    <div id="flash-overlay" aria-hidden="true"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

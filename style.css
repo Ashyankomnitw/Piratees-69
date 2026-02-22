@@ -1,0 +1,1270 @@
+/* =====================================================
+   TRUST GAME — style.css
+   Full design system: tokens, layout, components, animations
+   ===================================================== */
+
+/* ---------- 1. CSS Custom Properties (Design Tokens) ---------- */
+:root {
+  /* Colors */
+  --clr-bg: #000000;
+  --clr-surface: #0a0a0f;
+  --clr-border: rgba(255, 255, 255, 0.06);
+
+  --clr-cyan: #00f5ff;
+  --clr-purple: #bf00ff;
+  --clr-red: #ff2d55;
+  --clr-blue: #007aff;
+  --clr-green: #39ff14;
+  --clr-white: #ffffff;
+  --clr-text-muted: rgba(255, 255, 255, 0.45);
+
+  /* Neon glow shorthands */
+  --glow-cyan: 0 0 8px #00f5ff, 0 0 24px #00f5ff55, 0 0 60px #00f5ff22;
+  --glow-red: 0 0 8px #ff2d55, 0 0 24px #ff2d5555, 0 0 60px #ff2d5522;
+  --glow-blue: 0 0 8px #007aff, 0 0 24px #007aff55, 0 0 60px #007aff22;
+  --glow-green: 0 0 8px #39ff14, 0 0 24px #39ff1455, 0 0 60px #39ff1422;
+
+  /* Typography */
+  --font-display: 'Orbitron', monospace;
+  --font-body: 'Inter', sans-serif;
+
+  /* Spacing */
+  --btn-size: 120px;
+  --timer-size: 340px;
+
+  /* Transitions */
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- 2. Reset & Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--clr-bg);
+  color: var(--clr-white);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Subtle radial vignette on the body ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 70% at 50% 40%,
+      rgba(0, 245, 255, 0.04) 0%,
+      rgba(191, 0, 255, 0.03) 40%,
+      transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- 3. Particle Canvas ---------- */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* ---------- 4. Score Panel (top-right) ---------- */
+#score-panel {
+  position: fixed;
+  top: 28px;
+  right: 36px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  background: rgba(0, 245, 255, 0.05);
+  border: 1px solid rgba(0, 245, 255, 0.18);
+  border-radius: 14px;
+  padding: 12px 22px 14px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--glow-cyan), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  user-select: none;
+}
+
+.score-label {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  color: var(--clr-cyan);
+  text-transform: uppercase;
+}
+
+#score-value {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--clr-white);
+  text-shadow: var(--glow-cyan);
+  transition: transform 0.25s var(--ease-spring), color 0.25s;
+}
+
+#score-value.bump {
+  transform: scale(1.35);
+  color: var(--clr-cyan);
+}
+
+/* ---------- 5. Fullscreen Button (top-left) ---------- */
+#btn-fullscreen {
+  position: fixed;
+  top: 28px;
+  left: 36px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.18s var(--ease-spring);
+}
+
+#btn-fullscreen svg {
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+#btn-fullscreen:hover {
+  background: rgba(0, 245, 255, 0.1);
+  border-color: rgba(0, 245, 255, 0.45);
+  color: var(--clr-cyan);
+  box-shadow: var(--glow-cyan);
+  transform: scale(1.08);
+}
+
+#btn-fullscreen:active {
+  transform: scale(0.94);
+}
+
+/* ---------- 6. Main Game Arena ---------- */
+#game-arena {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 52px;
+  width: 100%;
+  height: 100vh;
+}
+
+/* ---------- 7. Timer Wrapper & SVG Ring ---------- */
+#timer-wrapper {
+  position: relative;
+  width: var(--timer-size);
+  height: var(--timer-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#timer-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  /* start arc from top */
+  overflow: visible;
+}
+
+/* Track (background) ring */
+#timer-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 6;
+}
+
+/* Animated progress ring */
+#timer-ring {
+  fill: none;
+  stroke: url(#ring-gradient);
+  stroke-width: 6;
+  stroke-linecap: round;
+  /* circumference ≈ 2π × 100 = 628.318 */
+  stroke-dasharray: 628.318;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.05s linear;
+  filter: url(#glow-filter);
+}
+
+/* ---------- 8. Instruction Text ---------- */
+#instruction-area {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 20px;
+  width: 220px;
+  height: 220px;
+}
+
+/* No box, no border, no background — text floats directly over the ring */
+#instruction-text {
+  font-family: var(--font-display);
+  /* Orbitron — already loaded */
+  font-size: clamp(0.75rem, 1.9vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  /* Glow tracks the text colour automatically */
+  text-shadow:
+    0 0 8px currentColor,
+    0 0 24px currentColor;
+  max-width: 175px;
+  text-align: center;
+
+  /* Cross-fade: JS adds .cmd-fade-out, swaps text, removes class */
+  transition: opacity 0.18s var(--ease-smooth), color 0.2s;
+}
+
+/* Invisible during text swap */
+#instruction-text.cmd-fade-out {
+  opacity: 0;
+}
+
+/* Gentle pulse on the text itself when < 1.5s remain */
+#timer-wrapper.urgent #instruction-text {
+  animation: cmd-text-pulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes cmd-text-pulse {
+  from {
+    opacity: 0.70;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1.00;
+    transform: scale(1.03);
+  }
+}
+
+/* Base countdown digit */
+#countdown-number {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 7vw, 5rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--clr-white);
+  text-shadow:
+    0 0 12px rgba(0, 245, 255, 0.8),
+    0 0 40px rgba(0, 245, 255, 0.4),
+    0 0 80px rgba(191, 0, 255, 0.3);
+  transition: transform 0.15s var(--ease-spring);
+  user-select: none;
+}
+
+#countdown-number.tick {
+  transform: scale(1.25);
+}
+
+/* Pulsing glow ring when timer is urgent (< 2s) */
+
+#timer-wrapper.urgent #timer-ring {
+  stroke: var(--clr-red);
+  filter: drop-shadow(0 0 8px #ff2d55) drop-shadow(0 0 20px #ff2d5588);
+  animation: pulse-urgent 0.5s ease-in-out infinite alternate;
+}
+
+#timer-wrapper.urgent #countdown-number {
+  color: var(--clr-red);
+  text-shadow:
+    0 0 12px rgba(255, 45, 85, 0.9),
+    0 0 40px rgba(255, 45, 85, 0.5);
+}
+
+@keyframes pulse-urgent {
+  from {
+    opacity: 0.75;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- 9. Neon Action Buttons ---------- */
+#button-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+/* Base neon button */
+.neon-btn {
+  position: relative;
+  width: var(--btn-size);
+  height: var(--btn-size);
+  border-radius: 50%;
+  border: 2px solid;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  transition:
+    transform 0.08s ease-out,
+    box-shadow 0.25s,
+    background 0.25s;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Inner icon wrapper */
+.btn-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
+}
+
+.btn-label {
+  color: inherit;
+  transition: letter-spacing 0.2s;
+}
+
+/* Ripple element */
+.btn-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: scale(0);
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+}
+
+.neon-btn:active .btn-ripple {
+  animation: ripple-burst 0.45s var(--ease-smooth) forwards;
+}
+
+@keyframes ripple-burst {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* ── Red Button ── */
+.btn-red {
+  border-color: var(--clr-red);
+  color: var(--clr-red);
+  background: rgba(255, 45, 85, 0.07);
+  box-shadow:
+    0 0 12px rgba(255, 45, 85, 0.3),
+    inset 0 0 20px rgba(255, 45, 85, 0.06);
+}
+
+.btn-red:hover {
+  background: rgba(255, 45, 85, 0.18);
+  box-shadow:
+    0 0 20px rgba(255, 45, 85, 0.55),
+    0 0 60px rgba(255, 45, 85, 0.25),
+    inset 0 0 30px rgba(255, 45, 85, 0.12);
+  transform: scale(1.1) translateY(-4px);
+}
+
+.btn-red .btn-inner {
+  border-color: rgba(255, 45, 85, 0.35);
+}
+
+.btn-red:hover .btn-inner {
+  background: rgba(255, 45, 85, 0.2);
+  border-color: rgba(255, 45, 85, 0.6);
+}
+
+/* ── Blue Button ── */
+.btn-blue {
+  border-color: var(--clr-blue);
+  color: var(--clr-blue);
+  background: rgba(0, 122, 255, 0.07);
+  box-shadow:
+    0 0 12px rgba(0, 122, 255, 0.3),
+    inset 0 0 20px rgba(0, 122, 255, 0.06);
+}
+
+.btn-blue:hover {
+  background: rgba(0, 122, 255, 0.18);
+  box-shadow:
+    0 0 20px rgba(0, 122, 255, 0.55),
+    0 0 60px rgba(0, 122, 255, 0.25),
+    inset 0 0 30px rgba(0, 122, 255, 0.12);
+  transform: scale(1.1) translateY(-4px);
+}
+
+.btn-blue .btn-inner {
+  border-color: rgba(0, 122, 255, 0.35);
+}
+
+.btn-blue:hover .btn-inner {
+  background: rgba(0, 122, 255, 0.2);
+  border-color: rgba(0, 122, 255, 0.6);
+}
+
+/* ── Green Button ── */
+.btn-green {
+  border-color: var(--clr-green);
+  color: var(--clr-green);
+  background: rgba(57, 255, 20, 0.07);
+  box-shadow:
+    0 0 12px rgba(57, 255, 20, 0.3),
+    inset 0 0 20px rgba(57, 255, 20, 0.06);
+}
+
+.btn-green:hover {
+  background: rgba(57, 255, 20, 0.18);
+  box-shadow:
+    0 0 20px rgba(57, 255, 20, 0.55),
+    0 0 60px rgba(57, 255, 20, 0.25),
+    inset 0 0 30px rgba(57, 255, 20, 0.12);
+  transform: scale(1.1) translateY(-4px);
+}
+
+.btn-green .btn-inner {
+  border-color: rgba(57, 255, 20, 0.35);
+}
+
+.btn-green:hover .btn-inner {
+  background: rgba(57, 255, 20, 0.2);
+  border-color: rgba(57, 255, 20, 0.6);
+}
+
+/* Active (press) state for all buttons */
+.neon-btn:active {
+  transform: scale(0.93) translateY(0px) !important;
+}
+
+/* ---------- 10. Flash Overlay ---------- */
+#flash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  background: transparent;
+}
+
+#flash-overlay.flash-red {
+  animation: do-flash 0.35s var(--ease-smooth) forwards;
+  background: rgba(255, 45, 85, 0.18);
+}
+
+#flash-overlay.flash-blue {
+  animation: do-flash 0.35s var(--ease-smooth) forwards;
+  background: rgba(0, 122, 255, 0.18);
+}
+
+#flash-overlay.flash-green {
+  animation: do-flash 0.35s var(--ease-smooth) forwards;
+  background: rgba(57, 255, 20, 0.18);
+}
+
+@keyframes do-flash {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 11. Floating entrance animation ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#timer-wrapper {
+  animation: fade-up 0.8s var(--ease-spring) 0.2s both;
+}
+
+#button-row {
+  animation: fade-up 0.8s var(--ease-spring) 0.45s both;
+}
+
+#score-panel {
+  animation: fade-up 0.6s var(--ease-spring) 0.1s both;
+}
+
+#btn-fullscreen {
+  animation: fade-up 0.6s var(--ease-spring) 0.1s both;
+}
+
+/* ---------- 13. Start Overlay ---------- */
+
+/* Overlay sits above everything */
+#start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  overflow: hidden;
+  /* Fade-out driven by JS adding .fade-out */
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#start-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#start-overlay.hidden {
+  display: none;
+}
+
+/* ── CRT scanline texture ── */
+.overlay-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg,
+      transparent,
+      transparent 3px,
+      rgba(255, 255, 255, 0.012) 3px,
+      rgba(255, 255, 255, 0.012) 4px);
+  pointer-events: none;
+  z-index: 1;
+  animation: scanline-drift 12s linear infinite;
+}
+
+@keyframes scanline-drift {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 0 400px;
+  }
+}
+
+/* ── Ambient orbs ── */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+  animation: orb-drift 10s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0, 245, 255, 0.08), transparent 65%);
+  top: -200px;
+  left: -200px;
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(191, 0, 255, 0.07), transparent 65%);
+  bottom: -200px;
+  right: -150px;
+  animation-delay: -4s;
+}
+
+.orb-3 {
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, rgba(255, 45, 85, 0.05), transparent 65%);
+  top: 40%;
+  left: 55%;
+  animation-delay: -7s;
+}
+
+@keyframes orb-drift {
+  from {
+    transform: translate(0px, 0px) scale(1);
+  }
+
+  to {
+    transform: translate(40px, -50px) scale(1.1);
+  }
+}
+
+/* ── Content wrapper ── */
+.overlay-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+  padding: 40px 24px;
+  animation: fade-up 1s var(--ease-spring) 0.15s both;
+}
+
+/* ── Title glow aura — a diffuse blob BEHIND the h1 ── */
+.title-glow-aura {
+  position: absolute;
+  /* sits behind the h1, which is the first real child after this div */
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 700px;
+  height: 260px;
+  background: radial-gradient(ellipse at center,
+      rgba(0, 245, 255, 0.18) 0%,
+      rgba(191, 0, 255, 0.10) 40%,
+      transparent 70%);
+  filter: blur(50px);
+  pointer-events: none;
+  animation: aura-breathe 4s ease-in-out infinite alternate;
+  z-index: 0;
+}
+
+@keyframes aura-breathe {
+  from {
+    opacity: 0.55;
+    transform: translateX(-50%) scaleX(0.9) scaleY(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.05) scaleY(1.1);
+  }
+}
+
+/* ── Main title ── */
+#overlay-title {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: clamp(3.8rem, 11vw, 8rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.9),
+    0 0 30px rgba(0, 245, 255, 0.35),
+    0 0 80px rgba(0, 245, 255, 0.12);
+  animation: title-glitch 7s ease-in-out infinite;
+  user-select: none;
+}
+
+.title-accent {
+  color: var(--clr-cyan);
+  text-shadow:
+    0 0 8px var(--clr-cyan),
+    0 0 30px rgba(0, 245, 255, 0.5),
+    0 0 70px rgba(0, 245, 255, 0.2);
+}
+
+/* RGB glitch animation — subtle chromatic shift every ~7s */
+@keyframes title-glitch {
+
+  0%,
+  84%,
+  87%,
+  90%,
+  93%,
+  100% {
+    text-shadow:
+      0 0 1px rgba(255, 255, 255, 0.9),
+      0 0 30px rgba(0, 245, 255, 0.35),
+      0 0 80px rgba(0, 245, 255, 0.12);
+    transform: none;
+    clip-path: none;
+  }
+
+  85% {
+    text-shadow:
+      -4px 0 var(--clr-red),
+      4px 0 var(--clr-cyan);
+    transform: skewX(-1.5deg) translateX(-2px);
+  }
+
+  86% {
+    text-shadow:
+      4px 0 var(--clr-purple),
+      -4px 0 var(--clr-cyan);
+    transform: skewX(1deg) translateX(2px);
+  }
+
+  88% {
+    text-shadow:
+      -2px 0 var(--clr-red),
+      2px 0 var(--clr-cyan);
+    transform: skewX(-0.5deg);
+  }
+
+  91% {
+    text-shadow:
+      0 0 1px rgba(255, 255, 255, 0.9),
+      0 0 30px rgba(0, 245, 255, 0.35);
+    transform: none;
+  }
+}
+
+/* ── Subtitle — unsettling, muted ── */
+#overlay-subtitle {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-body);
+  font-size: clamp(0.9rem, 2.2vw, 1.15rem);
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.42);
+  max-width: 420px;
+  line-height: 1.7;
+}
+
+/* ── Warning line ── */
+#overlay-warning {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: clamp(0.6rem, 1.2vw, 0.72rem);
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: rgba(255, 45, 85, 0.55);
+  animation: warning-pulse 3s ease-in-out infinite;
+}
+
+@keyframes warning-pulse {
+
+  0%,
+  100% {
+    color: rgba(255, 45, 85, 0.45);
+  }
+
+  50% {
+    color: rgba(255, 45, 85, 0.80);
+    text-shadow: 0 0 10px rgba(255, 45, 85, 0.4);
+  }
+}
+
+/* ── CTA "ENTER EXPERIENCE" button ── */
+#btn-enter {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 52px;
+  margin-top: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 4px;
+  /* sharp corners — clinical, not friendly */
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.4vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 0.3s var(--ease-smooth),
+    color 0.3s var(--ease-smooth),
+    background 0.3s var(--ease-smooth),
+    box-shadow 0.3s var(--ease-smooth),
+    transform 0.2s var(--ease-spring);
+}
+
+/* Sweep shine on hover */
+#btn-enter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.07) 50%,
+      transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.55s var(--ease-smooth);
+  pointer-events: none;
+}
+
+#btn-enter:hover::before {
+  transform: translateX(120%);
+}
+
+#btn-enter:hover {
+  border-color: var(--clr-red);
+  color: var(--clr-red);
+  background: rgba(255, 45, 85, 0.06);
+  box-shadow:
+    0 0 20px rgba(255, 45, 85, 0.3),
+    inset 0 0 30px rgba(255, 45, 85, 0.06);
+  transform: scale(1.03);
+  letter-spacing: 0.35em;
+  /* Subtle tension increase on hover */
+}
+
+#btn-enter:active {
+  transform: scale(0.97);
+}
+
+/* ---------- 14. Wrong-answer shake ---------- */
+@keyframes shake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  15% {
+    transform: translateX(-10px);
+  }
+
+  30% {
+    transform: translateX(10px);
+  }
+
+  45% {
+    transform: translateX(-8px);
+  }
+
+  60% {
+    transform: translateX(8px);
+  }
+
+  75% {
+    transform: translateX(-4px);
+  }
+
+  90% {
+    transform: translateX(4px);
+  }
+}
+
+#game-arena.shake {
+  animation: shake 0.5s var(--ease-smooth);
+}
+
+/* ---------- 15. Correct-answer success flash on ring ---------- */
+#timer-wrapper.success #timer-ring {
+  stroke: var(--clr-green);
+  filter: drop-shadow(0 0 8px #39ff14) drop-shadow(0 0 24px #39ff1488);
+}
+
+/* Failure flash is handled by existing flash-red overlay */
+
+/* ---------- 16. Psychological Feedback Text ---------- */
+
+/*
+  #feedback-text sits in the document flow between the timer ring
+  and the button row. It has a fixed height so layout never jumps
+  when text appears or disappears.
+*/
+#feedback-text {
+  /* Reserve a consistent slot — stops the button row from jumping */
+  min-height: 1.4em;
+  font-family: var(--font-display);
+  font-size: clamp(0.65rem, 1.3vw, 0.8rem);
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.35);
+  /* default neutral */
+  user-select: none;
+  pointer-events: none;
+
+  /* Invisible by default */
+  opacity: 0;
+  /* smooth fade transitions handled by adding/removing .fb-visible */
+  transition: opacity 0.35s var(--ease-smooth), color 0.25s;
+}
+
+/* Visible state — JS adds this class to show text */
+#feedback-text.fb-visible {
+  opacity: 1;
+}
+
+/* --- Colour variants driven by JS data-type attribute --- */
+
+/* Correct answer: cold, clinical green-white */
+#feedback-text[data-type="correct"] {
+  color: rgba(57, 255, 20, 0.6);
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.3);
+}
+
+/* Wrong answer: sharp red accusation */
+#feedback-text[data-type="wrong"] {
+  color: rgba(255, 45, 85, 0.7);
+  text-shadow: 0 0 8px rgba(255, 45, 85, 0.3);
+}
+
+/* Hesitation: muted amber warning */
+#feedback-text[data-type="hesitate"] {
+  color: rgba(255, 200, 60, 0.65);
+  text-shadow: 0 0 8px rgba(255, 200, 60, 0.25);
+}
+
+/* ---------- 17. Rule-Switch Banner ---------- */
+
+#rule-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 2vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: #ffffff;
+  text-shadow:
+    0 0 12px rgba(255, 255, 255, 0.8),
+    0 0 40px rgba(0, 245, 255, 0.5);
+
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+#rule-banner.rb-show {
+  animation: rule-banner-flash 1.8s var(--ease-smooth) forwards;
+}
+
+@keyframes rule-banner-flash {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.00);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.00);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+}
+
+/* ---------- 12. Responsive Scaling ---------- */
+@media (max-height: 700px) {
+  :root {
+    --timer-size: 260px;
+    --btn-size: 96px;
+  }
+
+  #game-arena {
+    gap: 32px;
+  }
+
+  #countdown-number {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --timer-size: 260px;
+    --btn-size: 88px;
+  }
+
+  #button-row {
+    gap: 20px;
+  }
+
+  #score-panel {
+    top: 16px;
+    right: 16px;
+    padding: 10px 16px 12px;
+  }
+
+  #btn-fullscreen {
+    top: 16px;
+    left: 16px;
+  }
+}
+
+/* =========================================================
+   MODULE M — FALSE VICTORY OVERLAY
+   Created and destroyed entirely in JS (triggerFalseVictory).
+   No permanent HTML element required.
+   ========================================================= */
+
+.fv-overlay {
+  /* Full-screen, above everything */
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Deep semi-transparent black wash */
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  /* Start invisible — JS adds .fv-visible to fade in */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.fv-overlay.fv-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fv-text {
+  font-family: var(--font-display);
+  /* Orbitron */
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.95);
+  text-align: center;
+  max-width: 70vw;
+  line-height: 1.4;
+
+  /* Commanding glow */
+  text-shadow:
+    0 0 12px rgba(255, 255, 255, 0.8),
+    0 0 40px rgba(255, 255, 255, 0.3);
+
+  /* Per-phase crossfade driven by JS (_fvSetText sets opacity inline) */
+  transition: opacity 0.35s ease;
+}
+
+/* ═══════════════════════════════════════════════════════
+   OVERLAY DYNAMIC LINE + BUTTON HOVER TENSION
+═══════════════════════════════════════════════════════ */
+
+#overlay-dynamic-line {
+  margin-top: 18px;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  min-height: 1.2em;
+  transition: opacity 0.4s ease;
+  animation: subtlePulse 2.2s ease-in-out infinite alternate;
+  user-select: none;
+}
+
+@keyframes subtlePulse {
+  from {
+    opacity: 0.4;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ═══════════════════════════════════════
+   MODULE Q — DISTRACTION FAKE WORDS
+═══════════════════════════════════════ */
+
+.fake-word {
+  position: fixed;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 3vw, 2rem);
+  font-weight: 900;
+  color: rgba(255, 45, 85, 0.2);
+  pointer-events: none;
+  animation: fake-fade 1.2s ease forwards;
+  z-index: 5;
+  user-select: none;
+}
+
+@keyframes fake-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   REDESIGNED START OVERLAY (PART 2–3)
+   Psychological experiment aesthetic.
+   .start-overlay overrides old #start-overlay only where needed
+   (# still wins on specificity; these add the new class-based sub-elements).
+═══════════════════════════════════════════════════════ */
+
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #0b0b1f 0%, #000000 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: opacity 0.8s ease;
+}
+
+.overlay-center {
+  text-align: center;
+  animation: subtlePulse 4s infinite ease-in-out;
+  will-change: transform;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #00f5ff;
+  text-shadow: 0 0 20px #00f5ff, 0 0 60px #00f5ff44;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  font-family: var(--font-body);
+  font-size: clamp(0.85rem, 1.6vw, 1rem);
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.08em;
+  margin-bottom: 24px;
+}
+
+.dynamic-line {
+  min-height: 26px;
+  margin-bottom: 28px;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+  font-style: italic;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #bf00ff;
+  transition: opacity 0.4s ease;
+  animation: subtlePulse 2.2s ease-in-out infinite alternate;
+}
+
+.enter-btn {
+  padding: 14px 44px;
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 2px solid #00f5ff;
+  color: #00f5ff;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease,
+    box-shadow 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.enter-btn:hover {
+  background: #00f5ff;
+  color: #000;
+  box-shadow: 0 0 30px #00f5ff, 0 0 60px #00f5ff44;
+  letter-spacing: 0.35em;
+}
+
+.enter-btn:active {
+  transform: scale(0.96);
+}
+
+.disclaimer {
+  margin-top: 32px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  user-select: none;
+}
